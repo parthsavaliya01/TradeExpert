@@ -19,6 +19,8 @@ The first session in a terminal with no model set walks through the choice. Late
 
 A key in the environment is used over a stored one. `tradingagents key <provider>` stores a provider's key, `tradingagents key tauric` the Tauric API key, and `tradingagents key model` an OpenAI-compatible server's: type it at the hidden prompt, or pipe it in. Keys are stored in `credentials.json`, readable only by you, and are never sent anywhere but their own provider. Nothing is checked when a key is stored; a key that does not work says so on first use, with where to fix it.
 
+For OpenRouter, create a key in [OpenRouter's key settings](https://openrouter.ai/settings/keys), then either run `tradingagents key openrouter` and enter it at the hidden prompt, or set `OPENROUTER_API_KEY` in your environment. In the app, use `/login` to connect OpenRouter and `/model` to choose **Nemotron 3 Ultra (free)**. The model's OpenRouter API ID is `nvidia/nemotron-3-ultra-550b-a55b:free` (the `/model` command accepts `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`). OpenRouter currently lists the free endpoint as rate limited; its capacity can vary.
+
 A ChatGPT sign-in prints an address to open in a browser, and is kept in `chatgpt-auth.json` in the [configuration directory](configuration.md); `tradingagents logout chatgpt` signs out. Questions count toward the plan's usage limits.
 
 DeepSeek needs the model's earlier reasoning sent back with every request, so sessions on a DeepSeek model keep that reasoning, in synced copies too.

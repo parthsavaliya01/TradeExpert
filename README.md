@@ -1,143 +1,148 @@
-<p align="center">
-  <a href="https://tauric.ai/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/tauric-logo-dark.svg">
-      <img src="assets/tauric-logo.svg" alt="Tauric Research" width="60%">
-    </picture>
-  </a>
-</p>
+# TradingAgents
 
-<p align="center">
-  <a href="https://arxiv.org/abs/2412.20138"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2412.20138-B31B1B?logo=arxiv"/></a>
-  <a href="https://x.com/TauricResearch"><img alt="X" src="https://img.shields.io/badge/X-TauricResearch-white?logo=x&amp;logoColor=white"/></a>
-  <a href="https://github.com/TauricResearch/"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-TauricResearch-14C290?logo=github&amp;logoColor=white"/></a>
-  <a href="https://www.youtube.com/@TauricResearch"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-TauricResearch-FF0000?logo=youtube&amp;logoColor=white"/></a>
-  <a href="https://tauric.ai/"><img alt="Website" src="https://img.shields.io/badge/Website-tauric.ai-14C290?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIi8+PHBhdGggZD0iTTIgMTJoMjBNMTIgMmExNSAxNSAwIDAgMSAwIDIwTTEyIDJhMTUgMTUgMCAwIDAgMCAyMCIvPjwvc3ZnPg=="/></a>
-</p>
+TradingAgents is a terminal-based financial research assistant. It uses a language model and specialist agents to research companies, markets, valuation, quantitative signals, and risk. It gathers information and explains its sources; it does not place trades.
 
-<p align="center">
-  <a href="https://tauric.ai/"><img alt="TradingAgents #1 Repository of the Day" src="https://trendshift.io/api/badge/repositories/16192" width="250" height="55"/></a>
-</p>
+This repository is a personal development copy of [Tauric Research's TradingAgents](https://github.com/TauricResearch/TradingAgents). It keeps the upstream project's Apache-2.0 license and attribution.
 
-<p align="center">
-  <a href="https://tauricresearch.github.io/TradingAgents/">English</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/de/">Deutsch</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/es/">Español</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/fr/">français</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/ja/">日本語</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/ko/">한국어</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/pt/">Português</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/ru/">Русский</a> |
-  <a href="https://tauricresearch.github.io/TradingAgents/zh/">中文</a>
-</p>
+## What you can do
 
-<h1 align="center">TradingAgents: Towards Agentic Finance Research</h1>
+- Ask questions about stocks, markets, portfolios, and financial statements.
+- Use specialist agents for equity, macro, quantitative, and risk research.
+- Choose from hosted model providers, including OpenRouter, or use an OpenAI-compatible server.
+- Review cited sources, save reports, and continue previous sessions.
 
-<p align="center">
-  <img src="assets/demo.gif" alt="TradingAgents researching a question in the terminal" width="100%">
-</p>
+## Run from source
 
-## Quick start
+### 1. Install the prerequisites
 
-**1. Get an API key**
+- [Node.js](https://nodejs.org/) 22 or newer
+- npm (included with Node.js)
+- Git
 
-- Sign up at [Tauric Research](https://tauric.ai/signup).
-- Create your [Tauric API key](https://tauric.ai/settings/api-keys).
-
-**2. Install**
+Check the installed versions:
 
 ```bash
-curl -fsSL https://tauric.ai/tradingagents/install.sh | sh
+node --version
+npm --version
+git --version
 ```
 
-Or with npm: `npm i -g @tauric/tradingagents`
-
-**3. Run**
+### 2. Open this project folder
 
 ```bash
-tradingagents
+cd ~/Desktop/TradingAgents
 ```
 
-Start your agentic finance research with Tauric!
+If you cloned the repository into a different location, use that path instead.
 
-## Models
+### 3. Install dependencies and build
 
-| Provider                                        | Needs                                      |
-| ----------------------------------------------- | ------------------------------------------ |
-| Tauric AI                                       | [Tauric API key](https://tauric.ai/signup) |
-| OpenAI, Anthropic, Google, DeepSeek, OpenRouter | their API key                              |
-| Self-hosted models (vLLM, Ollama)               | its address and model                      |
-| AI subscriptions (ChatGPT)                      | `tradingagents login chatgpt`              |
-
-With another provider, `/login` adds a Tauric API key for filings, statements and news. See
-[docs/models.md](docs/models.md).
-
-## Usage
-
-Type a question and press Enter. Every figure in the answer is marked with its source, and a numbered list of
-sources follows.
-
-| Command   | Does                                                             |
-| --------- | ---------------------------------------------------------------- |
-| `/`       | Open the commands                                                |
-| `/model`  | Choose the model and how hard it reasons                         |
-| `/resume` | Resume an earlier session                                        |
-| `/export` | Save the last answer as a PDF report, or the session as Markdown |
-| `/copy`   | Copy the last answer                                             |
-| `/help`   | List every command and key                                       |
-
-Shift+Tab switches to plan mode, where the agent proposes a research plan first.
-
-## Architecture
-
-<p align="center">
-  <img src="assets/taxonomy.svg" alt="What TradingAgents can call on: the main agent's tools, its data and compute tools, its agents and its skills" width="100%">
-</p>
-
-## Agents and skills
-
-The main agent plans the research, reads what the question needs with its data tools, and works the numbers
-with its compute tools. For depth, it briefs specialist agents, each in its own context:
-
-| Agent           | Covers                                                                           |
-| --------------- | -------------------------------------------------------------------------------- |
-| Equity Research | a company's statements, filings, estimates, valuation, ownership and news        |
-| Macro Strategy  | growth, inflation, rates and the yield curve, credit, sectors, cross-asset moves |
-| Quant Research  | returns, volatility, drawdowns, correlation and beta, technical indicators       |
-| Risk Analysis   | what could make a position lose, and what would show it early                    |
-
-For a known kind of research it follows a skill:
-
-| Area      | Skills                                                                                 |
-| --------- | -------------------------------------------------------------------------------------- |
-| Companies | company snapshot, earnings preview and review, filing review, full analysis            |
-| Valuation | DCF, relative valuation, scenario analysis                                             |
-| Markets   | macro outlook, market brief, performance comparison, sector review, technical analysis |
-| Risk      | portfolio review, risk assessment, thesis review                                       |
-
-You can add your own agents and skills as Markdown files ([docs/usage.md](docs/usage.md)). TradingAgents researches
-and answers; it does not place trades.
-
-## Documentation
-
-- [Install](docs/install.md): the installer, npm, release files and updates.
-- [Usage](docs/usage.md): the terminal, one-off questions, sessions, agents and skills, sources, sync and limits.
-- [Models](docs/models.md): providers, keys, reasoning and OpenAI-compatible servers.
-- [Configuration](docs/configuration.md): files and environment variables.
-
-To report an issue or open a pull request, see [CONTRIBUTING.md](CONTRIBUTING.md); to report a security problem, [SECURITY.md](SECURITY.md).
-
-## Citation
-
-```bibtex
-@article{xiao2024tradingagents,
-  title={TradingAgents: Multi-agents LLM financial trading framework},
-  author={Xiao, Yijia and Sun, Edward and Luo, Di and Wang, Wei},
-  journal={arXiv preprint arXiv:2412.20138},
-  year={2024}
-}
+```bash
+npm ci
+npm run build
 ```
 
-## License
+The build creates the runnable JavaScript in `dist/`.
 
-Apache-2.0. See [LICENSE](LICENSE).
+### 4. Add your OpenRouter API key
+
+Create a key in [OpenRouter's key settings](https://openrouter.ai/settings/keys). Store it using the project's hidden key prompt:
+
+```bash
+node dist/cli/main.js key openrouter
+```
+
+Paste the key when prompted. The prompt hides what you type; the key is saved in your user configuration, outside this repository. You can instead provide `OPENROUTER_API_KEY` in your shell environment. Do not put API keys in source files or commit them to Git.
+
+### 5. Start TradingAgents
+
+```bash
+node dist/cli/main.js
+```
+
+In the terminal app, use `/login` to connect OpenRouter if needed, then `/model` to select **Nemotron 3 Ultra (free)**. Enter a research question and press Enter. The OpenRouter model ID currently used by the project is `nvidia/nemotron-3-ultra-550b-a55b:free`.
+
+The free model can be rate limited or temporarily unavailable. If requests fail, try again later or select another connected model with `/model`.
+
+### Run it again after code changes
+
+Rebuild, then launch:
+
+```bash
+npm run build
+node dist/cli/main.js
+```
+
+## Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| `/help` | Show available commands and keyboard shortcuts |
+| `/model` | Connect to a provider and choose a model |
+| `/login` | Save a provider key from inside the app |
+| `/status` | Show the active model and session status |
+| `/new` | Start a new research session |
+| `/resume` | Continue a previous session |
+| `/export` | Save an answer or transcript |
+| `/exit` | Close the app |
+
+You can also run a one-off question after building:
+
+```bash
+node dist/cli/main.js -p "Compare the recent performance and risks of NVDA and AMD"
+```
+
+## Development workflow
+
+Work on a task branch, build your changes, then commit and push that branch:
+
+```bash
+git switch 1_project_setup
+# edit files
+npm run build
+git status
+git add README.md
+git commit -m "docs: improve project setup guide"
+git push -u origin 1_project_setup
+```
+
+Replace the branch and file names as appropriate for your task. If `development` is not on GitHub yet, publish it once with `git push -u origin development`. Then start another task from it:
+
+```bash
+git switch development
+git pull origin development
+git switch -c 2_your_task_name
+```
+
+Open a pull request on GitHub to merge a completed task branch into `development`. Merge `development` into `main` when you are ready to publish a stable version.
+
+## Troubleshooting
+
+### `node` is not recognized, or the version is below 22
+
+Install Node.js 22 or newer, reopen your terminal, and check `node --version` again.
+
+### The command says no model is configured
+
+Build the project, store a provider key, and choose a model. For OpenRouter, run `node dist/cli/main.js key openrouter`, then start the app and use `/model`.
+
+### OpenRouter returns an authentication or rate-limit error
+
+Confirm the key is valid in [OpenRouter](https://openrouter.ai/settings/keys). If you set `OPENROUTER_API_KEY`, it takes precedence over the key stored by the app. The free endpoint has changing capacity and rate limits.
+
+### I changed source code but do not see the change
+
+Run `npm run build` again before starting the app.
+
+## More documentation
+
+- [Model providers and API keys](docs/models.md)
+- [Commands, sessions, agents, and skills](docs/usage.md)
+- [Configuration files and environment variables](docs/configuration.md)
+- [Installation options](docs/install.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+
+## License and attribution
+
+This project is distributed under the [Apache-2.0 license](LICENSE). The underlying TradingAgents research paper is available at [arXiv:2412.20138](https://arxiv.org/abs/2412.20138).
