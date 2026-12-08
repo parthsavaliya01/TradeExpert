@@ -93,6 +93,8 @@ export function App(): ReactElement {
       () => seq.current,
       (message) => {
         setConnection(undefined);
+        // A session named just now shows its new title in the list too.
+        if (message.kind === "title") refreshSessions();
         setTranscript((state) => {
           const next = reduce(state, message);
           seq.current = next.seq;
@@ -101,7 +103,7 @@ export function App(): ReactElement {
       },
       setConnection,
     );
-  }, [current]);
+  }, [current, refreshSessions]);
 
   // A session opened goes on in the mode its last question was asked in.
   const modeFor = useRef<string | undefined>(undefined);
@@ -261,7 +263,9 @@ export function App(): ReactElement {
     );
   if (!status.ready) return <SetupScreen status={status} onStatus={setStatus} />;
 
-  const title = transcript.turns[0]?.question ?? "New research";
+  const question = transcript.turns[0]?.question;
+  const title =
+    transcript.title ?? sessions.find((each) => each.id === current)?.title ?? question ?? "New research";
   const questions = pendingQuestions(transcript);
   const ready = planReady(transcript);
   const lastAnswered = [...transcript.turns]
@@ -293,7 +297,7 @@ export function App(): ReactElement {
           >
             <Icon name="menu" />
           </button>
-          <div className="topbar-title" title={title}>
+          <div className="topbar-title" title={question ?? title}>
             {current ? title : "New research"}
           </div>
           <div className="topbar-right">

@@ -133,6 +133,7 @@ TradingAgents/
 │   │   ├── server.ts       HTTP routes, the access token, security headers, opening the browser
 │   │   ├── runtime.ts      Settings, keys and model choice for the app (like the terminal's setup)
 │   │   ├── sessions.ts     Open sessions, live event streams, asking, stopping, export
+│   │   ├── titles.ts       Short session titles: the model names a session after its first answer
 │   │   ├── protocol.ts     The JSON types the server and the page share
 │   │   └── assets.generated.ts  The built page, embedded (git-ignored)
 │   ├── engine/             The core: sessions, turns, sub-agents, memory, sync, compaction
@@ -428,6 +429,7 @@ Everything lives in `~/.tauric/tradingagents/` (or `$TRADINGAGENTS_HOME`):
 ├── credentials.json       stored API keys            (owner-only, mode 600)
 ├── chatgpt-auth.json      ChatGPT sign-in tokens      (owner-only, mode 600)
 ├── history.jsonl          your last questions, for Up/Down and Ctrl+R (never synced)
+├── web-titles.json        the browser app's short session titles (owner-only)
 ├── state.json             which version's "what's new" was shown
 ├── update-check.json      result of the last update check
 ├── update.lock            held while `tradingagents update` runs
@@ -610,7 +612,7 @@ flowchart LR
 | Part              | File                          | Shows                                                                                                      |
 | ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | First-run setup   | `components/Settings.tsx`     | choose a provider and add its key (or your own server) when no model is set                                |
-| Sidebar           | `components/Sidebar.tsx`      | new research, search, sessions grouped by day, delete                                                      |
+| Sidebar           | `components/Sidebar.tsx`      | new research, search, sessions grouped by day under short titles, delete                                   |
 | Welcome           | `components/Welcome.tsx`      | how it works and example questions by area, India first (from `examples.ts`)                               |
 | A turn            | `components/TurnView.tsx`     | the question, research steps, the answer, sources, Copy, PDF report, CSV for tables, Try again             |
 | Research steps    | `components/Activity.tsx`     | the plan checklist, tool calls with a preview, one card per agent                                          |
@@ -620,7 +622,22 @@ flowchart LR
 | Settings          | `components/Settings.tsx`     | model and reasoning, providers and keys, market data, sync                                                 |
 | Answer text       | `markdown.ts`, `Markdown.tsx` | Markdown with tables; `[1]` becomes a button that shows its source                                         |
 
-### 10.3 The server's API
+### 10.3 Session titles
+
+A session is listed under a few words instead of its whole question (`src/web/titles.ts`):
+
+1. Until it has a title, the question stands in, shortened: openers such as "please" or "can you" dropped, cut at
+   its first clause, at most seven words (`shortTitle`).
+2. When the session's first answer is complete, the server asks the session's own model, once, for a title of two
+   to six words, from the question and the start of the answer (`TITLE_SYSTEM` in `src/agents/prompts.ts`). It is
+   a small request without thinking, and it runs after the answer, so it never slows the research.
+3. The title is kept in `web-titles.json` (owner-only) and sent to every page following the session as a `title`
+   message, so the sidebar and the top bar change without a reload. A failed request leaves the shortened question,
+   and the next answer tries again. Deleting the session deletes its title.
+
+The session files are not changed, so the terminal's `/resume` and `sessions` list still show the questions.
+
+### 10.4 The server's API
 
 All routes are under `/api` and answer JSON, except the event stream and the exports.
 
@@ -642,7 +659,7 @@ All routes are under `/api` and answer JSON, except the event stream and the exp
 | `POST /api/settings/server`        | connect your own OpenAI-compatible server (address, model, key, context window) |
 | `POST /api/settings/sync`          | turn sync on or off                                                             |
 
-### 10.4 Security of the local server
+### 10.5 Security of the local server
 
 The server can use your keys, so it is locked down even though it only runs on your computer:
 
@@ -656,7 +673,7 @@ The server can use your keys, so it is locked down even though it only runs on y
   messages are scrubbed of them.
 - The model's answer is shown as Markdown with all HTML escaped, and only `http(s)` and `mailto` links are kept.
 
-### 10.5 What it does not do (yet)
+### 10.6 What it does not do (yet)
 
 - Sessions that are only in your Tauric account are not listed; open one once in the terminal to bring it here.
 - Sign-in to a ChatGPT plan is done in a terminal (`tradingagents login chatgpt`); the page then picks it up.
@@ -758,7 +775,7 @@ and what not to commit, is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 - The update check is a plain request with no identifiers. Updates are checked against `SHA256SUMS` and test-started
   before they replace the old file.
 - Every Tauric response is validated against its OpenAPI schema before use.
-- The browser app's server is local-only and token-protected (see section 10.4).
+- The browser app's server is local-only and token-protected (see section 10.5).
 
 ---
 

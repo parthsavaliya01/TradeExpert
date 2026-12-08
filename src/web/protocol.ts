@@ -10,6 +10,7 @@ import type { EventEnvelope } from "../contracts/events.js";
 export type Outgoing =
   | { kind: "event"; envelope: EventEnvelope; numbered?: string }
   | { kind: "state"; running: boolean; model: string }
+  | { kind: "title"; title: string }
   | { kind: "notice"; level: "info" | "warn" | "error"; text: string };
 
 export type StatusInfo = {
@@ -56,6 +57,9 @@ export type SessionInfo = {
   id: string;
   created: string;
   updated: string;
+  /** A few words that name it: the model's, after its first answer, or the question shortened. */
   title: string;
+  /** The question it began with, in full. */
+  question: string;
   turns: number;
 };

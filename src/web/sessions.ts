@@ -11,7 +11,14 @@ import { reportPdf } from "../cli/report/pdf.js";
 import { lastReport } from "../cli/report/report.js";
 import { transcriptMarkdown } from "../cli/transcript-export.js";
 import { emptyTranscript, reduceTranscript, type TranscriptState } from "../cli/transcript-state.js";
-import { type EventEnvelope, errorText, type Mode, numberCitations, VERSION } from "../contracts/index.js";
+import {
+  type EventEnvelope,
+  errorText,
+  type Mode,
+  type ModelRoute,
+  numberCitations,
+  VERSION,
+} from "../contracts/index.js";
 import {
   deleteSession,
   listSessions,
@@ -23,6 +30,7 @@ import {
 } from "../engine/index.js";
 import type { Outgoing } from "./protocol.js";
 import type { Runtime } from "./runtime.js";
+import type { Titles } from "./titles.js";
 
 type Listener = (message: Outgoing) => void;
 
@@ -36,7 +44,11 @@ class OpenSession {
   turn: Turn | undefined;
   used = Date.now();
 
-  constructor(readonly session: Session) {
+  /** `route`: the model the session runs on, which also names it. */
+  constructor(
+    readonly session: Session,
+    public route: ModelRoute,
+  ) {
     this.events.push(...session.replay.events);
   }
 
@@ -80,10 +92,19 @@ export class WebSessions {
   /** Opening a session takes its lock: two opens of one id wait for the first. */
   private readonly opening = new Map<string, Promise<OpenSession>>();
 
-  constructor(private readonly runtime: Runtime) {}
+  constructor(
+    private readonly runtime: Runtime,
+    private readonly titles: Titles,
+  ) {}
 
-  list(): Promise<SessionSummary[]> {
-    return listSessions(this.runtime.paths.home);
+  /** The sessions here, newest first, each with its short title and the question it began with. */
+  async list(): Promise<(SessionSummary & { question: string })[]> {
+    const listed = await listSessions(this.runtime.paths.home);
+    return listed.map((each) => ({
+      ...each,
+      question: each.title,
+      title: this.titles.of(each.id, each.title),
+    }));
   }
 
   /** A new session on the model the app would choose now. */
@@ -98,7 +119,7 @@ export class WebSessions {
       (problem) => open?.notice("warn", problem),
       runs.sync,
     );
-    open = new OpenSession(session);
+    open = new OpenSession(session, runs.model);
     if (runs.notice) open.notice("info", runs.notice);
     await this.keep(open);
     return open;
@@ -132,7 +153,7 @@ export class WebSessions {
       (problem) => (open ? open.notice("warn", problem) : early.push(problem)),
       runs.sync,
     );
-    open = new OpenSession(session);
+    open = new OpenSession(session, runs.model);
     for (const problem of early) open.notice("warn", problem);
     if (session.replay.interrupted)
       open.notice(
@@ -158,6 +179,8 @@ export class WebSessions {
     const open = await this.get(id);
     for (const envelope of open.events) if (envelope.seq > after) listener(outgoing(envelope));
     for (const notice of open.notices) listener(notice);
+    const title = this.titles.get(id);
+    if (title) listener({ kind: "title", title });
     listener(open.state());
     open.listeners.add(listener);
     return () => open.listeners.delete(listener);
@@ -172,10 +195,12 @@ export class WebSessions {
     open.turn = turn;
     open.send(open.state());
     void (async () => {
+      let answer: string | undefined;
       try {
         for await (const envelope of turn.events) {
           open.events.push(envelope);
           open.send(outgoing(envelope));
+          if (envelope.event.type === "turn.completed" && !envelope.parent) answer = envelope.event.answer;
         }
         await turn.outcome;
       } catch (error) {
@@ -185,7 +210,24 @@ export class WebSessions {
         open.used = Date.now();
         open.send(open.state());
       }
+      // A session that has answered is named once, from its first question, while nothing else runs.
+      if (answer !== undefined && !this.titles.get(id)) this.name(open, answer);
     })();
+  }
+
+  /** Name session `open` from its first question and `answer`, and tell those following it. */
+  private name(open: OpenSession, answer: string): void {
+    const first = open.events.find((each) => each.event.type === "turn.started");
+    const question = first?.event.type === "turn.started" ? first.event.question : undefined;
+    if (!question) return;
+    // The first turn's own answer when it had one; else the latest (its first question was stopped or failed).
+    const firstAnswer = open.events.find(
+      (each) => each.event.type === "turn.completed" && !each.parent && each.turn === first?.turn,
+    );
+    const said = firstAnswer?.event.type === "turn.completed" ? firstAnswer.event.answer : answer;
+    void this.titles.name(open.id, question, said, this.runtime.clientOf(open.route)).then((title) => {
+      if (title) open.send({ kind: "title", title });
+    });
   }
 
   /** Stop the question running in session `id`, if any; it ends and is saved as stopped. */
@@ -201,6 +243,7 @@ export class WebSessions {
       const choice = await this.runtime.choose({}, open.id);
       if (choice.kind !== "ready") continue;
       const runs = await this.runtime.runsOn(choice.settings);
+      open.route = runs.model;
       open.session.switchTo({
         build: runs.build,
         route: runs.route,
@@ -232,6 +275,7 @@ export class WebSessions {
       id,
       sync && tauricKey ? tauricSessions(tauricKey) : undefined,
     );
+    await this.titles.forget(id);
   }
 
   async close(id: string): Promise<void> {

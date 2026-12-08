@@ -36,7 +36,10 @@ export function Sidebar({
   const grouped = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const shown = sessions.filter((session) => session.turns > 0 || session.id === current);
-    const matched = needle ? shown.filter((session) => session.title.toLowerCase().includes(needle)) : shown;
+    // A search finds a session by its title or by the question it began with.
+    const matched = needle
+      ? shown.filter((session) => `${session.title}\n${session.question}`.toLowerCase().includes(needle))
+      : shown;
     const groups = new Map<string, SessionInfo[]>();
     for (const session of matched) {
       const group = dayGroup(session.updated);
@@ -97,7 +100,7 @@ export function Sidebar({
                         type="button"
                         className="session-open"
                         onClick={() => onOpen(session.id)}
-                        title={session.title}
+                        title={session.question || session.title}
                       >
                         {session.title || "New research"}
                       </button>

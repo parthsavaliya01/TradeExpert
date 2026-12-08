@@ -75,6 +75,8 @@ export type Transcript = {
   running: boolean;
   model: string;
   notices: { level: "info" | "warn" | "error"; text: string }[];
+  /** The session's short title, once it has one. */
+  title?: string;
 };
 
 export const emptyTranscript: Transcript = { turns: [], seq: -1, running: false, model: "", notices: [] };
@@ -92,6 +94,7 @@ export function withoutRawCitations(text: string): string {
 
 export function reduce(state: Transcript, message: Outgoing): Transcript {
   if (message.kind === "state") return { ...state, running: message.running, model: message.model };
+  if (message.kind === "title") return { ...state, title: message.title };
   if (message.kind === "notice") {
     // Said once, however often the stream reconnects.
     if (state.notices.some((each) => each.text === message.text)) return state;

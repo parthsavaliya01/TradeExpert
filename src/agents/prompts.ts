@@ -96,6 +96,16 @@ export function briefWith(brief: string, records: readonly string[]): string {
   );
 }
 
+/** The system prompt of the request that names a conversation for the browser app's list of sessions. */
+export const TITLE_SYSTEM =
+  "You name research conversations for a list of past sessions. Reply with the title only: 2 to 6 words that say what was researched, naming the companies, tickers or markets as the question does, in title case, without quotes, labels or a full stop.";
+
+/** What the title is written from: the question, and the start of its answer when there is one. */
+export function titlePrompt(question: string, answer: string | undefined): string {
+  const start = answer?.trim().slice(0, 1200);
+  return start ? `Question: ${question}\n\nStart of the answer:\n${start}` : `Question: ${question}`;
+}
+
 /** What a run is told when a limit leaves it one last step. */
 export const WRAP_UP =
   "You have reached the limit for this question. Do not call tools. Write your final answer now from what you have, and say what is missing.";

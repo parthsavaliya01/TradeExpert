@@ -18,7 +18,15 @@ import {
   saveServer,
   saveSync,
 } from "../config/index.js";
-import { APP_NAME, type ModelRoute, type ProviderId, type RouteName, VERSION } from "../contracts/index.js";
+import {
+  APP_NAME,
+  type ModelClient,
+  type ModelRoute,
+  type ProviderId,
+  type RouteName,
+  type Sampling,
+  VERSION,
+} from "../contracts/index.js";
 import {
   type Catalog,
   chatgptAuth,
@@ -33,6 +41,7 @@ import {
   savedRoute,
   tauricSessions,
 } from "../engine/index.js";
+import { providerOf } from "../models/providers.js";
 
 /** What a session runs on: its model, the engine builder, and where it is copied when sync is on. */
 export type RunsOn = {
@@ -109,6 +118,16 @@ export class Runtime {
     return {
       kind: "none",
       reason: startup.kind === "stop" ? startup.reason.trim() : "No model is set up yet.",
+    };
+  }
+
+  /** A client of `model` for a request of the app's own (a session's title), keeping every known key out of what it says. */
+  clientOf(model: ModelRoute): { client: ModelClient; sampling: Sampling } {
+    const provider = providerOf(model);
+    return {
+      client: provider.client({ chatgptAuthPath: this.paths.chatgptAuth, secrets: this.keys }),
+      // As the engine's own summaries ask: plain sampling, without thinking out loud.
+      sampling: { ...provider.sampling.plain, thinking: false },
     };
   }
 

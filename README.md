@@ -52,6 +52,7 @@ Quant and Risk. The answer cites every figure, `[1]`, `[2]`, with a numbered lis
 | Indian stocks         | `RELIANCE.NS`, `NSE:RELIANCE` and `XNSE:RELIANCE` all work (BSE too), with prices in INR                                         |
 | More accurate answers | no figure from memory given as current, missing data said as missing, the currency named with every price                        |
 | Setup in the browser  | choose a model and paste its key on the first start; for your own server, set its context window too                             |
+| Short session titles  | each session listed under a few words the model writes from the conversation, such as "Reliance and TCS NSE Quotes"              |
 | Reliability           | typed questions survive a reload, Try again on a failed question, a Reload button instead of a blank page                        |
 | Docs                  | this README, [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) (how the project works) and the guides in [docs/](docs/)       |
 
@@ -145,19 +146,19 @@ Without it, prices and price history come from Yahoo Finance.
 
 ## Using the browser app
 
-| To                             | Do                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------- |
-| Ask                            | type in the box at the bottom and press Enter (Shift+Enter for a new line)             |
-| Review the plan first          | choose **Plan first**, then **Run it** or type what to change                          |
-| Follow the research            | the plan, each tool call and each specialist show as they run; the timer is at the top |
-| Stop                           | **Stop**, or Esc                                                                       |
-| See where a figure came from   | click its `[1]`: the source is highlighted under the answer                            |
-| Save                           | **PDF report** under an answer, **CSV** on a table, **Export** (top) for the session   |
-| Ask again after a failure      | **Try again**                                                                          |
-| Go back to earlier research    | the sidebar, with search                                                               |
-| Start new research             | **New research**, or Ctrl+K                                                            |
-| Change the model, keys or sync | **Settings**                                                                           |
-| See the agents and skills      | **Agents and skills**                                                                  |
+| To                             | Do                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------- |
+| Ask                            | type in the box at the bottom and press Enter (Shift+Enter for a new line)                |
+| Review the plan first          | choose **Plan first**, then **Run it** or type what to change                             |
+| Follow the research            | the plan, each tool call and each specialist show as they run; the timer is at the top    |
+| Stop                           | **Stop**, or Esc                                                                          |
+| See where a figure came from   | click its `[1]`: the source is highlighted under the answer                               |
+| Save                           | **PDF report** under an answer, **CSV** on a table, **Export** (top) for the session      |
+| Ask again after a failure      | **Try again**                                                                             |
+| Go back to earlier research    | the sidebar: each session under a short title (hover for the whole question), with search |
+| Start new research             | **New research**, or Ctrl+K                                                               |
+| Change the model, keys or sync | **Settings**                                                                              |
+| See the agents and skills      | **Agents and skills**                                                                     |
 
 Research goes on when the tab is in the background: its title changes to "Answer ready" when it is done. The app
 answers only at `127.0.0.1`, so other computers cannot reach it, and only with the private token in its address.

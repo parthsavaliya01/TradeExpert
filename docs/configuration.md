@@ -8,6 +8,7 @@ Settings and data live in `~/.tauric/tradingagents/`, the configuration director
 | `credentials.json`   | stored keys, readable only by you                                             |
 | `chatgpt-auth.json`  | a ChatGPT sign-in, readable only by you                                       |
 | `history.jsonl`      | the last questions asked in the terminal                                      |
+| `web-titles.json`    | the browser app's short titles for sessions, readable only by you             |
 | `agents/`, `skills/` | your own agents and skills (see [usage](usage.md#your-own-agents-and-skills)) |
 | `sessions/`          | sessions                                                                      |
 | `memory/`            | notes and recorded decisions                                                  |
@@ -44,4 +45,4 @@ A complete `config.json`:
 
 Settings come from the command line first, then the environment, then `config.json`.
 
-The browser app (`tradingagents web`) reads and writes the same files: a model, key or sync setting changed in its Settings is the one the terminal uses next, and the other way round. It keeps nothing of its own, apart from the light or dark theme, which the browser remembers.
+The browser app (`tradingagents web`) reads and writes the same files: a model, key or sync setting changed in its Settings is the one the terminal uses next, and the other way round. Of its own it keeps only the sessions' short titles, in `web-titles.json`, and the light or dark theme and what you were typing, which the browser remembers.

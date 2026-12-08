@@ -13,6 +13,10 @@ This repository's changes are under Unreleased; the versions below them are the 
 - Answers keep to what the tools returned: a figure known only from training is left out or marked as from memory, the fundamentals of a listing outside the US are said to be missing, and each price names its currency.
 - In the browser: example questions for Indian stocks, CSV for a table in an answer, Try again for a question that failed or was stopped, the time a question has taken, the tab's title when an answer is ready, Jump to latest, what is typed kept across reloads, `/` and Ctrl+K, and a page that shows a way back when it breaks.
 
+### Session titles (2026-12-08)
+
+- In the browser, each session is listed under a short title, such as "Reliance and TCS NSE Quotes", instead of its whole question. After the first answer the session's model writes it, in one short request; until then, or when that fails, the question stands in, shortened. Hovering shows the whole question, and search finds a session by either. The titles are kept in `web-titles.json`.
+
 ### Repository and docs (2026-12-08)
 
 - The README says how to run the project from this repository, step by step, how to update it, and what to do when something goes wrong; it shows the browser app and credits the original project.

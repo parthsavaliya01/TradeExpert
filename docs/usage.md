@@ -57,7 +57,7 @@ On a first start with no model, the app asks where answers come from (Tauric AI,
 
 | Part of the page  | Does                                                                                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sidebar           | new research, search, and every session on this computer by day; the bin deletes one, after asking                                                                            |
+| Sidebar           | new research, search (by title or by the question), and every session on this computer by day, each under a short title; the bin deletes one, after asking                    |
 | Welcome page      | how it works, and example questions by area (India, companies, valuation, markets, risk); a click fills the box, with the ticker selected to type over                        |
 | Box at the bottom | Enter sends, Shift+Enter is a new line; Auto or Plan first chooses the mode; Stop (or Esc) stops it; what is typed is kept for each session, across reloads, until it is sent |
 | Research steps    | the plan as a checklist, each tool call, and each agent's card with its own steps; folds once answered                                                                        |
@@ -66,6 +66,8 @@ On a first start with no model, the app asks where answers come from (Tauric AI,
 | Top bar           | while research runs, how long it has taken; the model and data in use (a click opens Settings), and Export for the session as Markdown                                        |
 | Agents and skills | the agents the main agent can ask and the skills it can follow, yours included; Try it fills the box                                                                          |
 | Settings          | the model and how hard it reasons, providers and their keys, market data, and sync                                                                                            |
+
+Each session is named in a few words, such as "Reliance and TCS NSE Quotes". Until its first answer it shows its question, shortened; once the answer is in, the session's model writes the title from the question and the start of the answer, in one short extra request. Hovering over a title shows the whole question. The titles are kept in `web-titles.json` in the configuration directory, and the terminal's lists still show the questions.
 
 In plan mode a ready plan shows Run it, which runs it and switches to auto mode, and Change it, which takes a change in the box. When the agent asks questions, they show as choices, with a box for your own answer.
 

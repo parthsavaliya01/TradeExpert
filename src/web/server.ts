@@ -33,6 +33,7 @@ import { ASSETS } from "./assets.generated.js";
 import type { CatalogInfo, Outgoing, ProviderInfo, StatusInfo } from "./protocol.js";
 import { Runtime } from "./runtime.js";
 import { WebSessions } from "./sessions.js";
+import { Titles } from "./titles.js";
 
 /** The port tried first; the next ones are tried when it is taken. */
 export const DEFAULT_PORT = 3737;
@@ -77,7 +78,7 @@ export type WebOptions = { paths: Paths; port?: number; open?: boolean };
 /** Serve the app until SIGINT or SIGTERM; returns the exit code. */
 export async function runWeb({ paths, port = DEFAULT_PORT, open = true }: WebOptions): Promise<number> {
   const runtime = await Runtime.open(paths);
-  const sessions = new WebSessions(runtime);
+  const sessions = new WebSessions(runtime, await Titles.open(paths.home));
   const token = randomBytes(24).toString("hex");
   let origin = "";
   const server = createServer((request, response) => {

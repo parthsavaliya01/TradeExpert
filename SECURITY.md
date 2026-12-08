@@ -23,4 +23,4 @@ tools or terminal app) should be reported to Tauric Research as well, as
 - refuses requests from other websites, and requests for another host name;
 - never sends a key back to the page.
 
-Details are in [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md#104-security-of-the-local-server).
+Details are in [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md#105-security-of-the-local-server).
