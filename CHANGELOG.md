@@ -1,12 +1,24 @@
 # Changelog
 
+This repository's changes are under Unreleased; the versions below them are the original
+[TradingAgents](https://github.com/TauricResearch/TradingAgents) releases it builds on.
+
 ## Unreleased
+
+### Browser app and accuracy (2026-12-08)
 
 - `tradingagents web` opens TradingAgents in your browser: a chat with sessions in a sidebar, example questions, the plan, tools and agents shown as they run, sources a click away, plan and question replies as buttons, PDF and Markdown export, and settings for models, keys and sync. It runs on this computer only, behind a private address. `--port` chooses the port and `--no-open` only prints the address.
 - Connecting your own server can set its context window.
 - Listings outside the US can be written as they usually are: `RELIANCE.NS` and `NSE:RELIANCE` are read as `XNSE:RELIANCE`, and `.BO`, `.TO`, `.HK`, `.DE`, `.PA` and `.AX` the same way. The tools say how to write such a listing.
 - Answers keep to what the tools returned: a figure known only from training is left out or marked as from memory, the fundamentals of a listing outside the US are said to be missing, and each price names its currency.
 - In the browser: example questions for Indian stocks, CSV for a table in an answer, Try again for a question that failed or was stopped, the time a question has taken, the tab's title when an answer is ready, Jump to latest, what is typed kept across reloads, `/` and Ctrl+K, and a page that shows a way back when it breaks.
+
+### Repository and docs (2026-12-08)
+
+- The README says how to run the project from this repository, step by step, how to update it, and what to do when something goes wrong; it shows the browser app and credits the original project.
+- The install guide puts running from source first, with a `tradingagents` command through `npm link` and a one-file build (`npm run compile`); the original release's installers follow, marked as such.
+- CONTRIBUTING describes the branches (`main`, `Development`, one per change), the checks before a push and where to change what; SECURITY, the issue forms and the project overview point to this repository.
+- The original project's release, npm and website workflows are removed; the build check stays.
 
 ## 1.0.1 (2026-11-25)
 
