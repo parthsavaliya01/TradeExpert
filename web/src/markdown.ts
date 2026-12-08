@@ -63,9 +63,15 @@ const MARKED = new RegExp(`${OPEN}([\\d,\\s]+)${CLOSE}`, "g");
 export function renderMarkdown(markdown: string, { cite = false }: { cite?: boolean } = {}): string {
   const text = cite ? markdown.replace(CITATION, (_, group: string) => `${OPEN}${group}${CLOSE}`) : markdown;
   let html = marked.parse(text, { async: false }) as string;
-  html = html
-    .replaceAll("<table>", '<div class="table-wrap"><table>')
-    .replaceAll("</table>", "</table></div>");
+  // An answer's tables (with `cite`) each get a button that saves them as CSV; the click is handled by the turn.
+  html = cite
+    ? html
+        .replaceAll(
+          "<table>",
+          '<div class="table-block"><button type="button" class="table-csv" data-csv title="Save this table as a CSV file, for a spreadsheet">CSV</button><div class="table-wrap"><table>',
+        )
+        .replaceAll("</table>", "</table></div></div>")
+    : html.replaceAll("<table>", '<div class="table-wrap"><table>').replaceAll("</table>", "</table></div>");
   if (cite)
     html = html.replace(MARKED, (_, group: string) =>
       group
@@ -76,4 +82,26 @@ export function renderMarkdown(markdown: string, { cite = false }: { cite?: bool
         .join(""),
     );
   return html;
+}
+
+/** A table as CSV text: each cell's text, without the citation chips in it, quoted when it must be. */
+export function tableCsv(table: HTMLTableElement): string {
+  const cell = (element: Element) => {
+    const copy = element.cloneNode(true) as Element;
+    for (const chip of copy.querySelectorAll(".cite")) chip.remove();
+    const text = (copy.textContent ?? "").replace(/\s+/g, " ").trim();
+    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  return [...table.rows].map((row) => [...row.cells].map(cell).join(",")).join("\r\n");
+}
+
+/** Save `text` as a file named `name`, from the page. */
+export function download(name: string, text: string, type: string): void {
+  // A byte-order mark lets spreadsheet apps read the file as UTF-8 (the rupee sign, accented names).
+  const url = URL.createObjectURL(new Blob(["\ufeff", text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

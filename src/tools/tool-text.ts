@@ -8,7 +8,7 @@
 import { z } from "zod";
 import { isCalendarDate, message } from "../contracts/index.js";
 import type { FieldStates, Instrument, Succession } from "../data/capabilities.js";
-import { instrumentKey, isInstrumentKey, parseInstrument } from "../data/instrument-key.js";
+import { instrumentKey, isInstrumentKey, listingKey, parseInstrument } from "../data/instrument-key.js";
 import type { Provenance } from "./tool.js";
 
 /** A control character: C0, DEL, C1, or a Unicode line or paragraph separator. */
@@ -60,12 +60,14 @@ export const instrument = z
     "a ticker such as AAPL, or a key as find_instrument gives it (fx:EURUSD, crypto:BTC-USDT)",
   )
   .describe(
-    "A US ticker such as AAPL, or an instrument key from find_instrument: future:XNYM:CL, fx:EURUSD, crypto:BTC-USDT, series:us.equity_index.sp500",
+    "A ticker: AAPL for a US listing, or MIC:SYMBOL for a listing elsewhere, such as XNSE:RELIANCE (NSE, India), XBOM:RELIANCE (BSE, India), XLON:VOD or XTKS:7203; or an instrument key from find_instrument: future:XNYM:CL, fx:EURUSD, crypto:BTC-USDT, series:us.equity_index.sp500",
   )
   .transform((value) => {
-    // A bare ticker stays a ticker; a typed key is written as answers name it.
+    // A bare ticker stays a ticker (RELIANCE.NS read as XNSE:RELIANCE); a typed key is written as answers name it.
     const parsed = parseInstrument(value);
-    return parsed.kind === "security" && !/^security:/i.test(value) ? parsed.id : instrumentKey(parsed);
+    if (parsed.kind !== "security") return instrumentKey(parsed);
+    const ticker = listingKey(parsed.id);
+    return /^security:/i.test(value) ? instrumentKey({ kind: "security", id: ticker }) : ticker;
   });
 
 /** The ticker as the API spells it; a security's instrument key ("security:AAPL") is read as its ticker. */

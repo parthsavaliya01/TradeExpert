@@ -289,7 +289,9 @@ Key ideas:
 ### 6.3 `agents/`: the agent loop and agent files
 
 - `loop.ts`: the loop every agent (main or sub-agent) runs: call the model, run tool calls, repeat.
-- `prompts.ts`: the fixed instructions the model is given.
+- `prompts.ts`: the fixed instructions the model is given. Among them, the rules that keep answers accurate:
+  cite every figure to the result it came from, say what is missing, never give a figure from memory as current,
+  say that a non-US listing's fundamentals are missing rather than recalling them, and name each price's currency.
 - `catalog.ts`: loads built-in agents and skills, plus your own from `~/.tauric/tradingagents/agents/` and
   `skills/`.
 - `agent-file.ts`, `skill-file.ts`: parse agent and skill Markdown files (front matter + instructions).
@@ -353,6 +355,11 @@ The Tauric client is typed from `openapi.json` and every JSON response is valida
 is used (`src/data/tauric/transport.ts`). The API key is sent only as a `Bearer` header and never appears in errors.
 
 Without a Tauric API key, only Yahoo (quotes and price history) and Polymarket work.
+
+Listings outside the US are named `MIC:SYMBOL`, such as `XNSE:RELIANCE` (India's NSE) or `XBOM:RELIANCE` (BSE).
+The tools also accept how people usually write them, `RELIANCE.NS` or `NSE:RELIANCE`, and turn them into that form
+(`listingKey` in `src/data/instrument-key.ts`). Yahoo serves their prices and history, in the listing's currency;
+statements, filings, estimates and ownership are for US-listed companies only.
 
 ### 6.6 `models/`: AI providers
 
@@ -580,17 +587,18 @@ flowchart LR
 
 ### 10.2 The page
 
-| Part              | File                          | Shows                                                                          |
-| ----------------- | ----------------------------- | ------------------------------------------------------------------------------ |
-| First-run setup   | `components/Settings.tsx`     | choose a provider and add its key (or your own server) when no model is set    |
-| Sidebar           | `components/Sidebar.tsx`      | new research, search, sessions grouped by day, delete                          |
-| Welcome           | `components/Welcome.tsx`      | how it works and example questions by area (from `examples.ts`)                |
-| A turn            | `components/TurnView.tsx`     | the question, research steps, the answer, sources, Copy, PDF report            |
-| Research steps    | `components/Activity.tsx`     | the plan checklist, tool calls with a preview, one card per agent              |
-| Input             | `components/Composer.tsx`     | the question box, Auto / Plan first, Ask / Stop, Run the plan, agent questions |
-| Agents and skills | `components/Catalog.tsx`      | the agents and skills on offer, with "Try it"                                  |
-| Settings          | `components/Settings.tsx`     | model and reasoning, providers and keys, market data, sync                     |
-| Answer text       | `markdown.ts`, `Markdown.tsx` | Markdown with tables; `[1]` becomes a button that shows its source             |
+| Part              | File                          | Shows                                                                                                      |
+| ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| First-run setup   | `components/Settings.tsx`     | choose a provider and add its key (or your own server) when no model is set                                |
+| Sidebar           | `components/Sidebar.tsx`      | new research, search, sessions grouped by day, delete                                                      |
+| Welcome           | `components/Welcome.tsx`      | how it works and example questions by area, India first (from `examples.ts`)                               |
+| A turn            | `components/TurnView.tsx`     | the question, research steps, the answer, sources, Copy, PDF report, CSV for tables, Try again             |
+| Research steps    | `components/Activity.tsx`     | the plan checklist, tool calls with a preview, one card per agent                                          |
+| Input             | `components/Composer.tsx`     | the question box (its text kept per session), Auto / Plan first, Ask / Stop, Run the plan, agent questions |
+| Crash screen      | `main.tsx`                    | if drawing the page fails, what happened and a Reload button, not an empty page                            |
+| Agents and skills | `components/Catalog.tsx`      | the agents and skills on offer, with "Try it"                                                              |
+| Settings          | `components/Settings.tsx`     | model and reasoning, providers and keys, market data, sync                                                 |
+| Answer text       | `markdown.ts`, `Markdown.tsx` | Markdown with tables; `[1]` becomes a button that shows its source                                         |
 
 ### 10.3 The server's API
 

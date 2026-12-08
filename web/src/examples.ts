@@ -9,6 +9,39 @@ export type ExampleGroup = { group: string; blurb: string; examples: Example[] }
 
 export const EXAMPLES: ExampleGroup[] = [
   {
+    group: "India",
+    blurb: "NSE and BSE stocks, priced in rupees (write RELIANCE.NS, NSE:RELIANCE or XNSE:RELIANCE)",
+    examples: [
+      {
+        title: "How a stock traded",
+        prompt: "How has RELIANCE.NS traded over the past year: return, volatility and worst drawdown?",
+        skill: "performance-comparison",
+      },
+      {
+        title: "Compare IT majors",
+        prompt:
+          "Compare TCS.NS, INFY.NS and WIPRO.NS over the last two years: returns, volatility and correlation.",
+        skill: "performance-comparison",
+      },
+      {
+        title: "Technicals",
+        prompt: "Technical analysis of HDFCBANK.NS: trend, momentum and key levels.",
+        skill: "technical-analysis",
+      },
+      {
+        title: "Portfolio review",
+        prompt:
+          "Review a portfolio of 40% RELIANCE.NS, 30% TCS.NS and 30% HDFCBANK.NS: risk, correlation and better weights.",
+        skill: "portfolio-review",
+      },
+      {
+        title: "Price risk",
+        prompt: "What are the price risks of holding ITC.NS: volatility, drawdowns and value at risk?",
+        skill: "risk-assessment",
+      },
+    ],
+  },
+  {
     group: "Companies",
     blurb: "One company, from a quick look to a full report",
     examples: [
@@ -104,9 +137,10 @@ export const EXAMPLES: ExampleGroup[] = [
 ];
 
 /** The first few, for the welcome screen's top row. */
+const pick = (group: string, index: number) => EXAMPLES.find((each) => each.group === group)?.examples[index];
 export const FEATURED: Example[] = [
-  EXAMPLES[2]?.examples[0],
-  EXAMPLES[0]?.examples[0],
-  EXAMPLES[1]?.examples[0],
-  EXAMPLES[2]?.examples[3],
+  pick("Markets", 0),
+  pick("Companies", 0),
+  pick("Valuation", 0),
+  pick("Markets", 3),
 ].filter((example): example is Example => example !== undefined);

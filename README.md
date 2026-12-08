@@ -93,8 +93,8 @@ Shift+Tab switches to plan mode, where the agent proposes a research plan first.
 
 `tradingagents web` opens the same research as a chat in your browser, on this computer only. A first start walks
 you through choosing a model and adding its key. Then ask in the box at the bottom, choose Auto or Plan first, and
-watch the plan, the tools and each agent as they run. Click a `[1]` in the answer to see its source, and save a PDF
-report or the session as Markdown. Past sessions are in the sidebar; models, keys and sync are in Settings. See
+watch the plan, the tools and each agent as they run. Click a `[1]` in the answer to see its source, save a table as
+CSV, and save a PDF report or the session as Markdown. Past sessions are in the sidebar; models, keys and sync are in Settings. See
 [docs/usage.md](docs/usage.md#in-the-browser).
 
 ## Architecture

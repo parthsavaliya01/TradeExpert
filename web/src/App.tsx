@@ -15,6 +15,7 @@ import { SettingsDialog, SetupScreen } from "./components/Settings.js";
 import { Sidebar } from "./components/Sidebar.js";
 import { RUN_PLAN, TurnView } from "./components/TurnView.js";
 import { Welcome } from "./components/Welcome.js";
+import { duration } from "./format.js";
 import { emptyTranscript, pendingQuestions, planReady, reduce, type Transcript } from "./transcript.js";
 
 type Theme = "dark" | "light";
@@ -49,6 +50,7 @@ export function App(): ReactElement {
   const seq = useRef(-1);
   const scroller = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
+  const [behind, setBehind] = useState(false);
 
   const toast = useCallback((text: string, level: Toast["level"] = "error") => {
     const id = Date.now() + Math.random();
@@ -129,8 +131,51 @@ export function App(): ReactElement {
   }, [current]);
   const onScroll = () => {
     const element = scroller.current;
-    if (element) pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 120;
+    if (!element) return;
+    pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 120;
+    setBehind(!pinned.current);
   };
+  const toLatest = () => {
+    const element = scroller.current;
+    if (!element) return;
+    pinned.current = true;
+    setBehind(false);
+    element.scrollTo({ top: element.scrollHeight, behavior: "smooth" });
+  };
+
+  // While a question runs, the time it has taken so far, each second.
+  const runningTurn = transcript.running ? transcript.turns.at(-1) : undefined;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!transcript.running) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [transcript.running]);
+  const elapsed = runningTurn ? Math.max(0, now - Date.parse(runningTurn.started)) : undefined;
+
+  // The tab's title says what is happening, so research can run in a background tab: an answer that
+  // arrives while the page is hidden is announced there until the page is looked at again.
+  const [unseen, setUnseen] = useState(false);
+  const titleRunning = useRef(false);
+  useEffect(() => {
+    if (titleRunning.current && !transcript.running && document.hidden) setUnseen(true);
+    titleRunning.current = transcript.running;
+  }, [transcript.running]);
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden) setUnseen(false);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+  useEffect(() => {
+    document.title = transcript.running
+      ? "Researching… · TradingAgents"
+      : unseen
+        ? "✓ Answer ready · TradingAgents"
+        : "TradingAgents";
+  }, [transcript.running, unseen]);
 
   const open = (id: string | undefined) => {
     window.location.hash = id ? `#/s/${id}` : "";
@@ -138,10 +183,12 @@ export function App(): ReactElement {
     setSidebar(false);
   };
 
-  const ask = async (question: string, askMode: Mode = mode) => {
-    if (sending) return;
+  /** Ask `question` in the open session (a new one when none is open); false when it could not be sent. */
+  const ask = async (question: string, askMode: Mode = mode): Promise<boolean> => {
+    if (sending) return false;
     setSending(true);
     pinned.current = true;
+    setBehind(false);
     try {
       let id = current;
       if (!id) {
@@ -150,8 +197,10 @@ export function App(): ReactElement {
       }
       await api.ask(id, question, askMode);
       refreshSessions();
+      return true;
     } catch (error) {
       toast((error as Error).message);
+      return false;
     } finally {
       setSending(false);
     }
@@ -161,10 +210,24 @@ export function App(): ReactElement {
     if (current) api.stop(current).catch((error: Error) => toast(error.message));
   }, [current, toast]);
 
-  // Esc stops a running question, as in the terminal.
+  // Keys: Esc stops a running question, as in the terminal; "/" goes to the question box; Ctrl+K (Cmd+K)
+  // starts new research.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !dialog && transcript.running) stop();
+      if (dialog) return;
+      const target = event.target as HTMLElement | null;
+      const typing = Boolean(target?.closest("input, textarea, select, [contenteditable]"));
+      if (event.key === "Escape" && transcript.running) stop();
+      else if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        composer.current?.focus();
+      } else if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey) {
+        event.preventDefault();
+        window.location.hash = "";
+        setCurrent(undefined);
+        setSidebar(false);
+        requestAnimationFrame(() => composer.current?.focus());
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -235,8 +298,11 @@ export function App(): ReactElement {
           </div>
           <div className="topbar-right">
             {transcript.running && (
-              <span className="badge live">
+              <span className="badge live" title="Esc stops it">
                 <span className="pulse" /> Researching
+                {elapsed !== undefined && elapsed >= 1000 && (
+                  <span className="elapsed">{duration(elapsed)}</span>
+                )}
               </span>
             )}
             <button
@@ -304,12 +370,17 @@ export function App(): ReactElement {
                 />
               )
             ) : (
-              transcript.turns.map((turn) => (
+              transcript.turns.map((turn, index) => (
                 <TurnView
                   key={turn.id}
                   turn={turn}
                   last={turn === lastAnswered}
                   pdfUrl={current ? api.exportUrl(current, "pdf") : undefined}
+                  {...(index === transcript.turns.length - 1 &&
+                  !transcript.running &&
+                  (turn.status === "failed" || turn.status === "cancelled")
+                    ? { onRetry: () => void ask(turn.question, turn.mode) }
+                    : {})}
                 />
               ))
             )}
@@ -330,6 +401,11 @@ export function App(): ReactElement {
             )}
           </div>
         </div>
+        {behind && transcript.turns.length > 0 && (
+          <button type="button" className="to-latest" onClick={toLatest}>
+            <Icon name="down" /> {transcript.running ? "Follow the research" : "Jump to latest"}
+          </button>
+        )}
 
         <Composer
           ref={composer}
@@ -337,8 +413,9 @@ export function App(): ReactElement {
           disabled={false}
           mode={mode}
           onMode={setMode}
-          onSend={(question) => void ask(question)}
+          onSend={(question) => ask(question)}
           onStop={stop}
+          draftKey={current ?? "new"}
           placeholder={
             ready
               ? "Type what to change in the plan…"

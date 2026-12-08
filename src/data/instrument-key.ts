@@ -45,6 +45,34 @@ export function isInstrumentKey(key: string): boolean {
   return IDENTIFIERS[parsed.kind].test(parsed.id);
 }
 
+/** Yahoo-style suffixes (RELIANCE.NS) and the exchange each names, by its MIC. Two letters, so a US share class (BRK.B) is not one. */
+const SUFFIX_MICS: Record<string, string> = {
+  NS: "XNSE",
+  BO: "XBOM",
+  TO: "XTSE",
+  HK: "XHKG",
+  DE: "XETR",
+  PA: "XPAR",
+  AX: "XASX",
+};
+
+/** Exchange names people write before a ticker (NSE:RELIANCE), and their MIC. */
+const NAME_MICS: Record<string, string> = { NSE: "XNSE", BSE: "XBOM" };
+
+/**
+ * A listed security's ticker as MIC:SYMBOL when it was written another common way: RELIANCE.NS and
+ * NSE:RELIANCE are XNSE:RELIANCE. Anything else comes back as it is.
+ */
+export function listingKey(ticker: string): string {
+  const suffixed = /^([A-Z0-9][A-Z0-9-]*)\.([A-Z]{2})$/.exec(ticker);
+  const bySuffix = suffixed && SUFFIX_MICS[suffixed[2] as string];
+  if (suffixed && bySuffix) return `${bySuffix}:${suffixed[1]}`;
+  const named = /^([A-Z]+):(.+)$/.exec(ticker);
+  const byName = named && NAME_MICS[named[1] as string];
+  if (named && byName) return `${byName}:${named[2]}`;
+  return ticker;
+}
+
 /** The key written whole, in the form answers name it. */
 export function instrumentKey({ kind, id }: ParsedInstrument): string {
   return `${kind}:${id}`;

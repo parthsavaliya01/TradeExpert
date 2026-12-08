@@ -55,23 +55,29 @@ The app runs on your computer and stops with Ctrl+C in the terminal that started
 
 On a first start with no model, the app asks where answers come from (Tauric AI, a ChatGPT plan, OpenAI, Anthropic, Google, DeepSeek, OpenRouter or your own server) and takes the key there. For your own server it also takes the model's context window, when the server does not report one. A ChatGPT plan signs in from a terminal with `tradingagents login chatgpt`.
 
-| Part of the page  | Does                                                                                                     |
-| ----------------- | -------------------------------------------------------------------------------------------------------- |
-| Sidebar           | new research, search, and every session on this computer by day; the bin deletes one, after asking       |
-| Welcome page      | how it works, and example questions by area (companies, valuation, markets, risk); a click fills the box |
-| Box at the bottom | Enter sends, Shift+Enter is a new line; Auto or Plan first chooses the mode; Stop (or Esc) stops it      |
-| Research steps    | the plan as a checklist, each tool call, and each agent's card with its own steps; folds once answered   |
-| Answer            | the answer with tables; a click on `[1]` shows its source in the list under the answer                   |
-| Under an answer   | Copy, PDF report, and the time and tokens it took                                                        |
-| Top bar           | the model and data in use (a click opens Settings), and Export for the session as Markdown               |
-| Agents and skills | the agents the main agent can ask and the skills it can follow, yours included; Try it fills the box     |
-| Settings          | the model and how hard it reasons, providers and their keys, market data, and sync                       |
+| Part of the page  | Does                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar           | new research, search, and every session on this computer by day; the bin deletes one, after asking                                                                            |
+| Welcome page      | how it works, and example questions by area (India, companies, valuation, markets, risk); a click fills the box, with the ticker selected to type over                        |
+| Box at the bottom | Enter sends, Shift+Enter is a new line; Auto or Plan first chooses the mode; Stop (or Esc) stops it; what is typed is kept for each session, across reloads, until it is sent |
+| Research steps    | the plan as a checklist, each tool call, and each agent's card with its own steps; folds once answered                                                                        |
+| Answer            | the answer with tables; a click on `[1]` shows its source in the list under the answer; CSV on a table saves it for a spreadsheet                                             |
+| Under an answer   | Copy, PDF report, and the time and tokens it took; a question that failed or was stopped has Try again                                                                        |
+| Top bar           | while research runs, how long it has taken; the model and data in use (a click opens Settings), and Export for the session as Markdown                                        |
+| Agents and skills | the agents the main agent can ask and the skills it can follow, yours included; Try it fills the box                                                                          |
+| Settings          | the model and how hard it reasons, providers and their keys, market data, and sync                                                                                            |
 
 In plan mode a ready plan shows Run it, which runs it and switches to auto mode, and Change it, which takes a change in the box. When the agent asks questions, they show as choices, with a box for your own answer.
+
+`/` goes to the question box, Ctrl+K (Cmd+K on a Mac) starts new research, and Esc stops a running question. Research goes on while the tab is in the background: its title says Researching, then Answer ready. Scrolled up while an answer comes in, Jump to latest goes back to it.
 
 The address printed at start ends with `?token=...`: it lets the holder use your keys, so keep it private. The app answers only at `127.0.0.1`, so other computers cannot reach it, and only a browser that opened that address can use it; a page from another site cannot. Keys typed in Settings are stored as `tradingagents key` stores them, and never sent back to the page.
 
 A session open in the terminal cannot be asked in the browser at the same time, and the app says so. Sessions only in your Tauric account do not show in the browser; open one once in the terminal (`/resume`) to bring it here.
+
+## Markets outside the US
+
+Prices and price history cover listings in the US and on other exchanges, India's NSE and BSE among them; returns, risk and technical indicators are computed from them. Write a listing outside the US with its exchange: `RELIANCE.NS`, `NSE:RELIANCE` or `XNSE:RELIANCE` for the NSE, and `RELIANCE.BO`, `BSE:RELIANCE` or `XBOM:RELIANCE` for the BSE. Statements, filings, estimates, ownership and company profiles cover US-listed companies, so for another listing the answer says they are missing instead of filling them in. Prices are given in the listing's currency, such as INR for the NSE.
 
 ## Sources
 

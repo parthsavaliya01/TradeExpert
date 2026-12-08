@@ -9,24 +9,58 @@ import type { Question } from "../../../src/contracts/events.js";
 import type { Mode } from "../api.js";
 import { Icon } from "./Icons.js";
 
-export type ComposerHandle = { fill(text: string): void };
+export type ComposerHandle = { fill(text: string): void; focus(): void };
 
 type Props = {
   running: boolean;
   disabled: boolean;
   mode: Mode;
   onMode(mode: Mode): void;
-  onSend(text: string): void;
+  /** Send the question; false when it could not be sent, which puts it back in the box. */
+  onSend(text: string): Promise<boolean>;
   onStop(): void;
   placeholder: string;
+  /** Where what is typed is kept until it is sent (the open session, or a new one), across reloads. */
+  draftKey: string;
 };
 
+const DRAFT = "tradingagents-draft:";
+
+/** The part of an example to select so that typing replaces it: its ticker, without an exchange suffix. */
+function tickerIn(text: string): { start: number; end: number } | undefined {
+  const listed =
+    /\b(?:(?:X[A-Z]{3}|NSE|BSE):)?([A-Z][A-Z0-9-]{0,14})(?:\.(?:NS|BO))\b|\b(?:X[A-Z]{3}|NSE|BSE):([A-Z][A-Z0-9-]{0,14})\b/.exec(
+      text,
+    );
+  if (listed) {
+    const symbol = (listed[1] ?? listed[2]) as string;
+    const start = listed.index + listed[0].indexOf(symbol);
+    return { start, end: start + symbol.length };
+  }
+  // A US ticker: the first word in capitals that is not a common abbreviation.
+  for (const match of text.matchAll(/\b[A-Z]{2,5}\b/g)) {
+    if (!["DCF", "US", "EPS", "ETF", "IT", "AI", "GDP", "CPI"].includes(match[0]))
+      return { start: match.index, end: match.index + match[0].length };
+  }
+  return undefined;
+}
+
 export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
-  { running, disabled, mode, onMode, onSend, onStop, placeholder },
+  { running, disabled, mode, onMode, onSend, onStop, placeholder, draftKey },
   ref,
 ): ReactElement {
   const [text, setText] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
+  const key = useRef(draftKey);
+  // What was typed for this session comes back when it is opened again, or the page reloaded.
+  useEffect(() => {
+    key.current = draftKey;
+    setText(localStorage.getItem(DRAFT + draftKey) ?? "");
+  }, [draftKey]);
+  useEffect(() => {
+    if (text.trim()) localStorage.setItem(DRAFT + key.current, text);
+    else localStorage.removeItem(DRAFT + key.current);
+  }, [text]);
   useImperativeHandle(ref, () => ({
     fill(value: string) {
       setText(value);
@@ -34,11 +68,14 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
         const element = area.current;
         if (!element) return;
         element.focus();
-        // Select a ticker in the example, so typing replaces it.
-        const ticker = /\b[A-Z]{2,5}\b/.exec(value);
-        if (ticker) element.setSelectionRange(ticker.index, ticker.index + ticker[0].length);
+        // Select the ticker in an example, so typing replaces it.
+        const ticker = tickerIn(value);
+        if (ticker) element.setSelectionRange(ticker.start, ticker.end);
         else element.setSelectionRange(value.length, value.length);
       });
+    },
+    focus() {
+      area.current?.focus();
     },
   }));
   // biome-ignore lint/correctness/useExhaustiveDependencies: the box is measured again each time its text changes
@@ -55,8 +92,11 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   const send = () => {
     const question = text.trim();
     if (!question || running || disabled) return;
-    onSend(question);
     setText("");
+    // A question that could not be sent (no connection, a session busy elsewhere) is not lost.
+    void onSend(question).then((sent) => {
+      if (!sent) setText((now) => now || question);
+    });
   };
 
   return (
@@ -101,7 +141,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
           <span className="muted small hint">
             {mode === "plan"
               ? "You will review a plan before research starts"
-              : "Enter to send · Shift+Enter for a new line"}
+              : "Enter to send · Shift+Enter for a new line · / to type"}
           </span>
           {running ? (
             <button type="button" className="primary stop" onClick={onStop} title="Stop this question">

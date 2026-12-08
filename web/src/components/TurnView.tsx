@@ -7,7 +7,7 @@
 import { type MouseEvent, type ReactElement, useMemo, useState } from "react";
 import type { Source } from "../../../src/contracts/citations.js";
 import { answerMarkdown, compact, duration, sourceText } from "../format.js";
-import { renderMarkdown } from "../markdown.js";
+import { download, renderMarkdown, tableCsv } from "../markdown.js";
 import { type Turn, withoutRawCitations } from "../transcript.js";
 import { Activity } from "./Activity.js";
 import { Icon } from "./Icons.js";
@@ -20,10 +20,13 @@ export function TurnView({
   turn,
   pdfUrl,
   last,
+  onRetry,
 }: {
   turn: Turn;
   pdfUrl: string | undefined;
   last: boolean;
+  /** Ask this turn's question again; given for the last turn when it failed or was stopped. */
+  onRetry?: () => void;
 }): ReactElement {
   const [copied, setCopied] = useState(false);
   const [focus, setFocus] = useState<number | undefined>();
@@ -41,8 +44,16 @@ export function TurnView({
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
-  // A citation chip shows its source below the answer, highlighted.
-  const onCite = (event: MouseEvent<HTMLDivElement>) => {
+  // A citation chip shows its source below the answer, highlighted; a table's CSV button saves it.
+  const onAnswerClick = (event: MouseEvent<HTMLDivElement>) => {
+    const csv = (event.target as HTMLElement).closest<HTMLElement>("[data-csv]");
+    const table = csv?.closest(".table-block")?.querySelector("table");
+    if (table) {
+      const tables = [...event.currentTarget.querySelectorAll("table")];
+      const n = tables.indexOf(table) + 1;
+      download(`tradingagents-table-${n}.csv`, tableCsv(table), "text/csv;charset=utf-8");
+      return;
+    }
     const target = (event.target as HTMLElement).closest<HTMLElement>("[data-cite]");
     if (!target) return;
     const n = Number(target.dataset.cite);
@@ -69,7 +80,7 @@ export function TurnView({
 
       {turn.status === "running" && draftHtml && <Markdown className="answer streaming" html={draftHtml} />}
 
-      {turn.answer && <Markdown className="answer" html={answerHtml} onClick={onCite} />}
+      {turn.answer && <Markdown className="answer" html={answerHtml} onClick={onAnswerClick} />}
 
       {turn.sources.length > 0 && <Sources turn={turn} sources={turn.sources} focus={focus} />}
 
@@ -81,16 +92,19 @@ export function TurnView({
 
       {turn.status === "cancelled" && (
         <div className="callout warn">
-          <Icon name="stop" /> Stopped. {turn.answer ? "" : "Ask again, or ask something else."}
+          <Icon name="stop" />
+          <div className="grow">Stopped. {turn.answer ? "" : "Try again, or ask something else."}</div>
+          {onRetry && <RetryButton onRetry={onRetry} />}
         </div>
       )}
       {turn.status === "failed" && turn.error && (
         <div className="callout error">
           <Icon name="alert" />
-          <div>
+          <div className="grow">
             <strong>This question failed.</strong> {turn.error.message}
             {turn.error.hint && <div className="muted">{turn.error.hint}</div>}
           </div>
+          {onRetry && <RetryButton onRetry={onRetry} />}
         </div>
       )}
 
@@ -117,6 +131,14 @@ export function TurnView({
         </div>
       )}
     </article>
+  );
+}
+
+function RetryButton({ onRetry }: { onRetry(): void }): ReactElement {
+  return (
+    <button type="button" className="ghost small retry" onClick={onRetry} title="Ask the same question again">
+      <Icon name="refresh" /> Try again
+    </button>
   );
 }
 
